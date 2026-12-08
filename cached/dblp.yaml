@@ -34726,6 +34726,18 @@ federate%20streamid%3Ajournals%2Fml%3A:
   ee: https://doi.org/10.1007/s10994-026-07191-y
   url: https://dblp.org/rec/journals/ml/Rahman26
   abstract: ''
+- author: Salah Euschi, Med Sayah Moad, Akram Boukhamla, Med Redouane Kafi, Ali Musrrat,
+    Aditya Kumar Sahu, Amine Khaldi
+  title: Joint Privacy and Ownership Protection for Federated Medical Imaging Models.
+  venue: Mach. Learn.
+  year: '2026'
+  type: Journal Articles
+  access: closed
+  key: journals/ml/EuschiMBKMSK26
+  doi: 10.1007/S10994-026-07203-X
+  ee: https://doi.org/10.1007/s10994-026-07203-x
+  url: https://dblp.org/rec/journals/ml/EuschiMBKMSK26
+  abstract: ''
 federate%20streamid%3Ajournals%2Fjmlr%3A:
 - author: Yann Fraboni, Richard Vidal, Laetitia Kameni, Marco Lorenzi
   title: A General Theory for Federated Optimization with Asynchronous and Heterogeneous
@@ -75541,6 +75553,75 @@ federate%20streamid%3Ajournals%2Ftpds%3A:
     up to 23%.'
   related_code: ''
   abstract_cn: 本文提出了一种名为FLEX的灵活联邦学习（FL）方案，该方案将点对点通信与异步客户端更新相结合，使各客户端能够独立运行。我们进一步设计了一种受梯度类似更新启发的新聚合算法，其由两个关键参数控制：（i）基于相似性的聚合权重，以更好地应对非独立同分布（non-IID）的数据分布；（ii）基于进度的聚合权重，以缓解“拖拉机”效应。在CIFAR-10、CIFAR-100、FE-MNIST和波士顿住房数据集上的实验表明，在同质与异质场景以及独立同分布（IID）与非独立同分布数据分布下，我们的聚合算法相较于简单平均（Avg）可实现最高13%的准确率提升，相较于FedProx则可提升10%。除聚合机制外，FLEX方案在性能上显著优于当前最先进的异步集中式方案（TimelyFL、FedBuff），在达到相同目标准确率时，分别将准确率提升超过16%，并将通信开销分别降低10.4倍和13.6倍。与同步点对点方案（Epidemic）相比，FLEX将总训练时间缩短2至3倍，通信量减少40%至50%。与异步点对点基线方案（AsyDFL）相比，FLEX达到目标准确率的速度快4至7.2倍，同时将交换的更新次数减少50%至71%。最后，相较于传统的同步集中式FedAvg，FLEX可实现最高23%的准确率提升。
+- author: Zhiyu Wang, Mohammad Goudarzi, Mingming Gong, Rajkumar Buyya
+  title: 'DeFRiS: Silo-Cooperative IoT Applications Scheduling via Decentralized Federated
+    Reinforcement Learning.'
+  venue: IEEE Trans. Parallel Distributed Syst.
+  year: '2027'
+  type: Journal Articles
+  access: closed
+  key: journals/tpds/WangGGB27
+  doi: 10.1109/TPDS.2026.3752125
+  ee: https://doi.org/10.1109/TPDS.2026.3752125
+  url: https://dblp.org/rec/journals/tpds/WangGGB27
+  abstract: 'Next-generation Internet of Things (IoT) applications increasingly span
+    across autonomous administrative entities, necessitating silo-cooperative scheduling
+    to leverage diverse computational resources while preserving data privacy. However,
+    realizing efficient cooperation faces significant challenges arising from infrastructure
+    heterogeneity, Non-Independent and Identically Distributed (Non-IID) workload
+    shifts, and the inherent risks of adversarial environments. Existing approaches,
+    relying predominantly on centralized coordination or independent learning, fail
+    to address the incompatibility of state-action spaces across heterogeneous silos
+    and lack robustness against malicious attacks. To address these challenges, this
+    paper proposes DeFRiS, a Decentralized Federated Reinforcement Learning framework
+    for robust and scalable Silo-cooperative IoT application scheduling. DeFRiS integrates
+    three synergistic innovations: (i) an action-space-agnostic policy utilizing candidate
+    resource scoring to enable seamless knowledge transfer across heterogeneous silos;
+    (ii) a silo-optimized local learning mechanism combining Generalized Advantage
+    Estimation (GAE) with clipped policy updates to resolve sparse delayed reward
+    challenges; and (iii) a Dual-Track Non-IID robust decentralized aggregation protocol
+    leveraging gradient fingerprints for similarity-aware knowledge transfer and anomaly
+    detection, and gradient tracking for optimization momentum. Extensive experiments
+    on a distributed testbed with 20 heterogeneous silos and realistic IoT workloads
+    demonstrate that DeFRiS significantly outperforms state-of-the-art baselines.
+    Specifically, DeFRiS reduces average response time by 6.4% and energy consumption
+    by 7.2% compared to the best-performing baseline, while lowering tail latency
+    risk (CVaR$_{0.95}$0.95) by 10.4% and achieving near-zero deadline violations.
+    Furthermore, extensive experiments reveal that DeFRiS achieves over 3 times better
+    performance retention as the system scales and over 8 times better stability in
+    adversarial environments compared to the best-performing baseline.'
+  related_code: ''
+  abstract_cn: 下一代物联网（IoT）应用日益跨越多个自治管理实体，因此需要采用孤岛协同调度机制，以充分利用多样化的计算资源，同时保护数据隐私。然而，实现高效的协同面临着严峻挑战，这些挑战源于基础设施的异构性、非独立同分布（Non-IID）的工作负载变化，以及对抗性环境固有的安全风险。现有方法大多依赖于集中式协调或独立学习，无法解决异构孤岛间状态-动作空间不兼容的问题，且对恶意攻击缺乏鲁棒性。为应对上述挑战，本文提出DeFRiS，一种用于鲁棒且可扩展的孤岛协同物联网应用调度的去中心化联邦强化学习框架。DeFRiS融合了三项协同创新：（i）一种与动作空间无关的策略，通过候选资源评分实现异构孤岛间的无缝知识迁移；（ii）一种孤岛优化的本地学习机制，将广义优势估计（GAE）与裁剪策略更新相结合，以应对稀疏延迟奖励带来的难题；（iii）一种双轨制的Non-IID鲁棒去中心化聚合协议，利用梯度指纹进行相似性感知的知识迁移与异常检测，并借助梯度跟踪维持优化动量。在包含20个异构孤岛和真实物联网工作负载的分布式实验平台上开展的大量实验表明，DeFRiS显著优于当前最先进的基线方法。具体而言，与性能最佳的基线相比，DeFRiS将平均响应时间降低了6.4%，能耗降低了7.2%，尾部延迟风险（CVaR_0.95）降低了10.4%，并且几乎实现了零超时违规。此外，大量实验还显示，随着系统规模的扩大，DeFRiS的性能保持能力是最佳基线的3倍以上；在对抗性环境中，其稳定性更是最佳基线的8倍以上。
+- author: Qiqi Cai, Jian Cao 0001, Jianqing Zhang, Wei Guan 0006, Shiyou Qian, Rajkumar
+    Buyya
+  title: 'FedAD: An Adaptive Block Dropping Approach for Federated Learning on Resource-Constrained
+    Devices.'
+  venue: IEEE Trans. Parallel Distributed Syst.
+  year: '2026'
+  type: Journal Articles
+  access: closed
+  key: journals/tpds/CaiCZGQB26
+  doi: 10.1109/TPDS.2026.3733479
+  ee: https://doi.org/10.1109/TPDS.2026.3733479
+  url: https://dblp.org/rec/journals/tpds/CaiCZGQB26
+  abstract: In a federated learning environment with heterogeneous, limited and time-varying
+    computational resource capabilities, it is challenging to update deep neural network
+    in real-time. To address this challenge, we propose FedAD, an adaptive block-dropping
+    approach for federated learning on resource-constrained devices. FedAD dynamically
+    adjusts the size of the local training model in real-time by dropping blocks based
+    on the device’s varying resource availability. This is controlled by a policy
+    network, which determines the drop probability for each block depending on data
+    inputs. Using the policy network’s output, FedAD generates a drop policy that
+    decides which blocks in the neural network are dropped during local training.
+    Applying this method, each device can independently generate the drop policy that
+    dynamically adapts to the input and real-time available resources. Extensive experiments
+    demonstrate that FedAD converges faster and outperforms state-of-the-art methods
+    in resource-constrained settings, performing on par with or better (between 10%
+    to 50%) than baselines in resource-rich environments. Additionally, FedAD demonstrates
+    strong adaptability to real-time resource fluctuations and high flexibility in
+    accommodating heterogeneous resources.
+  related_code: ''
+  abstract_cn: 在计算资源异构、有限且随时间动态变化的联邦学习环境中，实时更新深度神经网络是一项挑战。为应对这一挑战，我们提出了FedAD——一种适用于资源受限设备的自适应模块裁剪方法。FedAD根据设备不断变化的资源状况，通过动态裁剪模型中的模块来实时调整本地训练模型的规模。这一过程由一个策略网络控制，该网络基于输入数据为每个模块确定裁剪概率。利用策略网络的输出，FedAD生成一套裁剪策略，用于决定在本地训练过程中哪些模块被裁剪。采用该方法，每台设备均可独立生成适应输入及实时可用资源的裁剪策略。大量实验表明，在资源受限的场景下，FedAD收敛速度更快，性能优于现有最先进方法；而在资源充足的环境中，其表现与基线方法相当甚至更好（提升幅度在10%至50%之间）。此外，FedAD对实时资源波动具有较强的适应性，并能灵活应对异构资源环境。
 federate%20streamid%3Ajournals%2Ftocs%3A: []
 federate%20streamid%3Ajournals%2Ftos%3A:
 - author: Amina Chikhaoui, Laurent Lemarchand, Kamel Boukhalfa, Jalil Boukhobza
@@ -99693,7 +99774,42 @@ model%20merg%20venue%3ASOSP%3A: []
 model%20merg%20venue%3AISCA%3A: []
 model%20merg%20venue%3AMLSys%3A: []
 model%20merg%20streamid%3Aconf%2Feurosys%3A: []
-model%20merg%20streamid%3Ajournals%2Ftpds%3A: []
+model%20merg%20streamid%3Ajournals%2Ftpds%3A:
+- author: Zihao Wang, Li Shen 0008, Anke Tang, Xiaojun Chen 0006, Shiwei Liu 0003,
+    Lu Yin 0006, Xiaochun Cao
+  title: 'G-Merging: Merging Models Within $\mathcal {O}(1)$ Memory Cost via Gossip
+    Approach.'
+  venue: IEEE Trans. Parallel Distributed Syst.
+  year: '2026'
+  type: Journal Articles
+  access: closed
+  key: journals/tpds/WangSTCLYC26
+  doi: 10.1109/TPDS.2026.3743896
+  ee: https://doi.org/10.1109/TPDS.2026.3743896
+  url: https://dblp.org/rec/journals/tpds/WangSTCLYC26
+  abstract: Multitask model merging is essential for enabling a single model to perform
+    multiple tasks simultaneously, addressing scalability and efficiency challenges
+    in machine learning systems. While existing methods enhance the performance of
+    traditional approaches like Task Arithmetic, they require substantial GPU memory.
+    For example, AdaMerging enhances performance by autonomously learning merging
+    coefficients through entropy minimization on unlabeled test samples. However,
+    it necessitates loading all $K$K models into GPU memory, leading to substantial
+    memory overhead as the number and size of models increase. To overcome these limitations
+    and achieve both high performance and low GPU memory usage, we introduce G-Merging,
+    a decentralized multitask model merging approach. G-Merging distributes models
+    across multiple devices arranged in a ring topology and performs merging by combining
+    each model only with its adjacent neighbors. Through iterative merging processes,
+    all models converge into a unified multitask learning (MTL) model. Importantly,
+    our method ensures that each device stores no more than four models at any time,
+    regardless of the total number of models being merged. This memory reduction is
+    obtained by trading additional local merging rounds and runtime for a lower per-device
+    GPU-memory requirement. Experimental results demonstrate that G-Merging requires
+    about 20% of the post-cleanup resident GPU memory of AdaMerging without compromising
+    accuracy when merging 20 CLIP-ViT-B/32 models, reducing the resident memory cost
+    from 8.2 GB to 1.7 GB.
+  related_code: ''
+  abstract_cn: 多任务模型融合对于使单个模型同时执行多项任务至关重要，能够有效应对机器学习系统中的可扩展性和效率挑战。尽管现有方法在提升诸如任务算术等传统方法的性能方面有所成效，但它们需要占用大量的GPU显存。例如，AdaMerging通过在未标注测试样本上进行熵最小化来自主学习融合系数，从而提升性能，然而它必须将所有$K$个模型加载到GPU显存中，随着模型数量和规模的增加，显存开销会显著上升。为克服这些限制，在保证高性能的同时降低GPU显存占用，我们提出了G-Merging——一种去中心化的多任务模型融合方法。G-Merging将模型分布于按环形拓扑排列的多个设备上，并仅与相邻的邻居模型进行融合。通过迭代的融合过程，所有模型最终收敛为一个统一的多任务学习（MTL）模型。尤为重要的是，无论参与融合的模型总数如何，我们的方法都能确保每个设备上同时存储的模型不超过四个。这种显存节省是以增加局部融合轮次和运行时间为代价实现的，从而降低了单个设备的GPU显存需求。实验结果表明，在融合20个CLIP-ViT-B/32模型时，G-Merging所需的后清理驻留GPU显存约为AdaMerging的20%，且在不牺牲精度的前提下，将驻留显存开销从8.2
+    GB降至1.7 GB。
 model%20merg%20venue%3ADAC%3A: []
 model%20merg%20streamid%3Ajournals%2Ftocs%3A: []
 model%20merg%20streamid%3Ajournals%2Ftos%3A: []

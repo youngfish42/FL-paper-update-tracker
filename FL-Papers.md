@@ -937,6 +937,7 @@
 - FedHybrid-ViT: A Federated-Hybrid Framework for Generalizable Deepfake Detection on Heterogeneous Data. [[PUB](https://doi.org/10.1007/s10994-026-07171-2)]
 - FedXAI: Federated Medical Imaging with Intrinsic Explainability and Differentially Private Explanation Auditing. [[PUB](https://doi.org/10.1007/s10994-026-07191-y)]
 - Graph Spectral Client Scheduling for Reliable Federated Learning in Safety-Critical LEO Satellite Networks. [[PUB](https://doi.org/10.1007/s10994-026-07159-y)]
+- Joint Privacy and Ownership Protection for Federated Medical Imaging Models. [[PUB](https://doi.org/10.1007/s10994-026-07203-x)]
 - MMT: Achieving Exact Federated Unlearning with Improved Post-unlearning Performance. [[PUB](https://doi.org/10.1007/s10994-026-07117-8)]
 - SWIFT-KD: Sliding Window Intelligent Federated Transformer Learning with Knowledge Distillation for Building Energy Prediction. [[PUB](https://doi.org/10.1007/s10994-026-07153-4)]
 - Towards Adaptive and Communication-Efficient Dynamic Federated Learning. [[PUB](https://doi.org/10.1007/s10994-026-07102-1)]
@@ -4788,6 +4789,12 @@
 
 ## System
 
+### 2027
+
+#### TPDS
+
+- DeFRiS: Silo-Cooperative IoT Applications Scheduling via Decentralized Federated Reinforcement Learning. [[PUB](https://doi.org/10.1109/TPDS.2026.3752125)]
+
 ### 2026
 
 #### EuroSys
@@ -4803,6 +4810,7 @@
 - Enabling Client-Autonomous Training Optimizations for Efficient Federated Learning. [[PUB](https://doi.org/10.1109/TPDS.2026.3688096)]
 - Exploiting Label-Aware Knowledge From Heterogeneous Clients for Hierarchical Federated Learning. [[PUB](https://doi.org/10.1109/TPDS.2026.3690206)]
 - FairGFL: Privacy-Preserving Fairness-Aware Federated Learning With Overlapping Subgraphs. [[PUB](https://doi.org/10.1109/TPDS.2025.3649863)]
+- FedAD: An Adaptive Block Dropping Approach for Federated Learning on Resource-Constrained Devices. [[PUB](https://doi.org/10.1109/TPDS.2026.3733479)]
 - FedAOP: Attention-Guided One-Shot Federated Pruning for Heterogeneous Edge Clients. [[PUB](https://doi.org/10.1109/TPDS.2026.3678517)]
 - FLEX: Flexible Federated Learning With Asynchronous Peer-to-Peer Communication and Adaptive Aggregation. [[PUB](https://doi.org/10.1109/TPDS.2026.3735216)]
 - Flexible Synchronization Control for Accurate and Efficient Federated Learning. [[PUB](https://doi.org/10.1109/TPDS.2026.3670216)]
@@ -4814,6 +4822,7 @@
 - Transcending Memory Constraints in Federated Learning via Sequential Block-Wise Training. [[PUB](https://doi.org/10.1109/TPDS.2026.3725682)]
 - Edge-End Heterogeneous Collaborative Learning by Prototype Selection and Edge Association. [[PUB](https://doi.org/10.1109/TPDS.2026.3678282)]
 - EdgeDup: Popularity-Aware Communication-Efficient Decentralized Edge Data Deduplication. [[PUB](https://doi.org/10.1109/TPDS.2025.3638945)]
+- G-Merging: Merging Models Within $\mathcal {O}(1)$ Memory Cost via Gossip Approach. [[PUB](https://doi.org/10.1109/TPDS.2026.3743896)]
 
 #### DAC
 

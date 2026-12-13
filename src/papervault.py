@@ -33,6 +33,10 @@ def normalize_tokens(text):
 
 def normalize_title(title):
     normalized = unicodedata.normalize("NFKC", str(title or "")).casefold().strip()
+    normalized = normalized.replace("$", "")
+    normalized = re.sub(r"[\^_]\{([A-Za-z0-9]+)\}", r"\1", normalized)
+    normalized = re.sub(r"\^([A-Za-z0-9]+)", r"\1", normalized)
+    normalized = re.sub(r"_([0-9]+)", r"\1", normalized)
     normalized = re.sub(r"\s+", " ", normalized)
     return normalized.rstrip(".。").rstrip()
 
@@ -67,6 +71,13 @@ def normalize_url(url):
     if not parsed.scheme or not parsed.netloc:
         return value.rstrip("/").casefold()
     host = (parsed.hostname or "").casefold()
+    if host in ("openreview.net", "www.openreview.net"):
+        paper_id = next(
+            (value.strip() for key, value in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True) if key.casefold() == "id" and value.strip()),
+            "",
+        )
+        if paper_id:
+            return f"openreview:{paper_id}"
     port = parsed.port
     netloc = host
     if port and not ((parsed.scheme.lower() == "https" and port == 443) or (parsed.scheme.lower() == "http" and port == 80)):
@@ -77,7 +88,8 @@ def normalize_url(url):
         if key.casefold() not in ignored_params
     ])
     path = parsed.path.rstrip("/")
-    return urllib.parse.urlunsplit((parsed.scheme.casefold(), netloc, path, query, "")).casefold()
+    scheme = "https" if parsed.scheme.casefold() in ("http", "https") else parsed.scheme.casefold()
+    return urllib.parse.urlunsplit((scheme, netloc, path, query, "")).casefold()
 
 
 def parse_conf(conf):
@@ -295,16 +307,34 @@ def find_cached_papers(index, paper):
     title = normalize_title(paper.get("title"))
     url = normalize_url(paper.get("ee") or paper.get("url"))
     doi = clean_value(paper.get("doi")).casefold()
-    matches = []
+    stable_matches = []
     seen = set()
-    for key in (("title", title), ("url", url), ("doi", doi)):
+    for key in (("url", url), ("doi", doi)):
         if not key[1]:
             continue
         for cached in index.get(key, []):
             if id(cached) not in seen:
-                matches.append(cached)
+                stable_matches.append(cached)
                 seen.add(id(cached))
-    return matches
+    if stable_matches:
+        return stable_matches
+    if not title:
+        return []
+
+    candidates = index.get(("title", title), [])
+    year = clean_value(paper.get("year"))
+    compatible = [
+        cached for cached in candidates
+        if not year or not clean_value(cached.get("year")) or clean_value(cached.get("year")) == year
+    ]
+    if len(compatible) == 1:
+        return compatible
+    if len(compatible) > 1:
+        logger.warning(
+            f"Skipping ambiguous title-only cached-paper match: {title!r} "
+            f"year={year or 'unknown'}, candidates={len(compatible)}"
+        )
+    return []
 
 
 def needs_papervault_enrichment(paper):
@@ -348,15 +378,7 @@ def is_known_paper(identities, paper):
 
 def enrich_papers_from_papervault(papers, cache_path):
     targets = [paper for paper in papers if needs_papervault_enrichment(paper)]
-    by_url = {}
-    by_title = {}
-    for paper in targets:
-        url = normalize_url(paper.get("ee") or paper.get("url"))
-        title = normalize_title(paper.get("title"))
-        if url:
-            by_url.setdefault(url, []).append(paper)
-        if title:
-            by_title.setdefault(title, []).append(paper)
+    cached_index = build_cached_paper_index(targets)
 
     if not targets:
         return 0
@@ -371,13 +393,7 @@ def enrich_papers_from_papervault(papers, cache_path):
                 raise ValueError(f"Malformed PaperVault JSON on line {line_number} of {cache_path}: {exc}") from exc
             venue, year = parse_conf(record.get("conf"))
             source = convert_record(venue, year, record)
-            matched = list(by_url.get(normalize_url(source["ee"]), []))
-            title_candidates = by_title.get(normalize_title(source["title"]), [])
-            matched.extend(
-                paper for paper in title_candidates
-                if paper not in matched and (not clean_value(paper.get("year")) or clean_value(paper.get("year")) == year)
-            )
-            for paper in matched:
+            for paper in find_cached_papers(cached_index, source):
                 if enrich_cached_paper(paper, source):
                     enriched_ids.add(id(paper))
     return len(enriched_ids)

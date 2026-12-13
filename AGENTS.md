@@ -110,13 +110,13 @@ papervault:NIPS
 
 Before scanning, index all cached papers by:
 
-- `normalize_title`: Unicode/case/whitespace/trailing-period insensitive while preserving semantic punctuation and word boundaries;
-- `normalize_url`: stable URL normalization, DOI URLs canonicalized;
+- `normalize_title`: Unicode/case/whitespace/trailing-period insensitive with controlled LaTeX superscript/subscript expansion, while preserving semantic punctuation and word boundaries;
+- `normalize_url`: stable URL normalization with DOI canonicalization, OpenReview forum/pdf ID unification and HTTP/HTTPS equivalence;
 - lowercase DOI.
 
 Update the same sets as new papers are accepted. This prevents duplicates across keyword groups, venues and DBLP/PaperVault source formats. Do not reduce this to exact title comparison: DBLP titles often have trailing periods and different URL forms. Preserve semantic punctuation and word boundaries: values such as `C++` / `C#` and `A B` / `AB` must not collapse to the same identity.
 
-A separate cached-paper lookup retains record references. Cached records are enriched independently of current keyword matches; empty `abstract`, `related_code` and `doi` fields are updated without overwriting non-empty values. Metadata-only changes save the cache without creating an Issue.
+A separate cached-paper lookup retains record references. Stable URL/DOI matches take precedence and may cross publication-year boundaries. Title-only fallback requires a compatible year and exactly one candidate; ambiguous matches are skipped with a warning. Cached records are enriched independently of current keyword matches, and empty `abstract`, `related_code` and `doi` fields are updated without overwriting non-empty values. Metadata-only changes save the cache without creating an Issue.
 
 Paper dicts retain existing fields (`author`, `title`, `venue`, `year`, `type`, `access`, `key`, `doi`, `ee`, `url`, `abstract`, `abstract_cn`, `related_code`) and add `source`, `source_conf`, `matched_fields`, `matched_keywords`. Missing new fields on old records are valid.
 
@@ -128,7 +128,7 @@ Paper dicts retain existing fields (`author`, `title`, `venue`, `year`, `type`, 
 - `translate_abstracts_for_papers()` fills missing `abstract_cn` from non-empty English abstracts using Qwen-MT-plus. New and cached papers inside the year window are queued, so later runs retry missing or failed translations.
 - Missing `DASHSCOPE_API_KEY` skips translation without blocking collection and leaves entries eligible for the next run.
 - `related_code` comes from `paper_code` first and abstract GitHub extraction second. Empty code and DOI fields can be enriched even when the source abstract is empty.
-- Standalone backfill matches stable URL first, then normalized title guarded by year. Abstract, code-link and DOI fields are filled independently without overwriting existing values. It resolves PaperVault only for metadata targets and writes only when fields change.
+- Standalone backfill uses the same stable-ID precedence and unique, year-compatible title fallback as the main runner. Abstract, code-link and DOI fields are filled independently without overwriting existing values. It resolves PaperVault only for metadata targets and writes only when fields change.
 
 ## Issues and Archive
 

@@ -29,6 +29,10 @@ DOI_TRAILING_PUNCTUATION = ".,;:)]}>\"'"
 
 def init_log():
     """Initialize loguru log information"""
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
     event_logger_format = (
         "<g>{time:YYYY-MM-DD HH:mm:ss}</g> | "
         "<lvl>{level}</lvl> - "
@@ -165,7 +169,9 @@ def get_dblp_items(dblp_data):
 
 
 def get_topic_short_name(topic):
-    """提取 topic 的简称，取 '/' 分隔后的最后一段"""
+    """提取 PaperVault venue，兼容旧 DBLP topic。"""
+    if topic.startswith("papervault:"):
+        return topic.rsplit(":", 1)[-1]
     string_topic = urllib.parse.unquote(topic)
     name_topic = string_topic.split(":")[-2]
     return name_topic.split("/")[-1]
@@ -232,6 +238,12 @@ TOPIC_VENUE_NAME_MAP = {
     "icse": "ICSE",
     "focs": "FOCS",
     "stoc": "STOC",
+    "NIPS": "NeurIPS",
+    "MLJ": "Machine Learning",
+    "SP": "S&P",
+    "USS": "USENIX Security",
+    "EUROSYS": "EuroSys",
+    "MLSYS": "MLSys",
 }
 
 
@@ -257,11 +269,16 @@ def get_msg(items, topic, aggregated=False):
 
     # 将 URL 编码的 topic 转回可读字符串
     string_topic = urllib.parse.unquote(topic)
-    # 提取 topic 名称（取倒数第二个冒号分隔的部分）
-    name_topic = string_topic.split(":")[-2]
+    if topic.startswith("papervault:"):
+        name_topic = get_topic_short_name(topic)
+        topic_url = "https://huggingface.co/datasets/youngfish42/PaperVault"
+    else:
+        # 提取 topic 名称（取倒数第二个冒号分隔的部分）
+        name_topic = string_topic.split(":")[-2]
+        topic_url = f"https://dblp.org/search?q={topic}"
 
     # 输出 topic 名称及新增条目数，如 "TopicName [+5]"
-    msg = f"## [{name_topic}](https://dblp.org/search?q={topic}) [+{len(items)}]\n\n"
+    msg = f"## [{name_topic}]({topic_url}) [+{len(items)}]\n\n"
 
     for item in items:
         ee = item.get("ee", "").strip()

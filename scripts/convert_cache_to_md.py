@@ -1,21 +1,11 @@
 #!/usr/bin/env python3
 """
-Convert cached/dblp.yaml into a structured Markdown file.
+Convert cached/dblp.yaml (including PaperVault records) into structured Markdown.
 
-NOTE ON DOMAIN SWITCHING ──────────────────────────────────────────────
-The mappings below (VENUE_MAP, CATEGORY_MAP, CATEGORY_ORDER, VENUE_ORDER)
-are tailored to the current research domain (Federated Learning) and the
-venue list in config.yaml. If you change the ``keywords`` in config.yaml
-to track a different domain (e.g. diffusion, LLM), you MUST review and
-update these mappings to match the new venue set and desired categories.
-
-Quick checklist when switching domains:
-1. Update ``keywords`` and ``queries`` in config.yaml.
-2. Update VENUE_MAP to map DBLP raw venue names → your display names.
-3. Update CATEGORY_MAP to assign each display name → a category.
-4. Update CATEGORY_ORDER and VENUE_ORDER to control output ordering.
-5. Delete or rename cached/dblp.yaml to force a fresh crawl.
-───────────────────────────────────────────────────────────────────────
+VENUE_MAP, CATEGORY_MAP, CATEGORY_ORDER and VENUE_ORDER are domain-specific.
+When changing research domains, update papervault venues/keywords and these maps.
+Preserve the existing cache as the deduplication baseline unless intentionally
+re-bootstrapping the archive.
 """
 
 import yaml
@@ -35,11 +25,10 @@ def main():
     with open(config_path, "r", encoding="utf-8") as f:
         config = yaml.safe_load(f) or {}
 
-    dblp_cfg = config.get("dblp", {}) if isinstance(config, dict) else {}
-    keywords = dblp_cfg.get("keywords")
+    pv_cfg = config.get("papervault", {}) if isinstance(config, dict) else {}
+    keywords = pv_cfg.get("title_keywords", [])
     if keywords is None:
-        legacy_keyword = dblp_cfg.get("keyword")
-        keywords = [legacy_keyword] if isinstance(legacy_keyword, str) else []
+        keywords = []
     elif isinstance(keywords, str):
         keywords = [keywords]
     elif not isinstance(keywords, list):
@@ -88,6 +77,11 @@ def main():
         "SVM@ICSE": "ICSE",
         "SP": "S&P",
         "SP Workshops": "S&P",
+        "NIPS": "NeurIPS",
+        "MLJ": "Machine Learning",
+        "USS": "USENIX Security",
+        "EUROSYS": "EuroSys",
+        "MLSYS": "MLSys",
     }
 
     # Display name -> category

@@ -32,7 +32,7 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Run dblp watcher (all years)
+      - name: Run PaperVault watcher (all years)
         run: |
           cd src && python main.py run --env=${{ env.RUN_ENV }} --all_years
 

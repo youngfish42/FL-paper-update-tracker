@@ -48,7 +48,7 @@ def run(year: str = None, retry_all: bool = False) -> None:
         try:
             with open(config_path, "r", encoding="utf-8") as f:
                 config = yaml.safe_load(f) or {}
-            mails = config.get("dblp", {}).get("mails", [])
+            mails = config.get("papervault", {}).get("mails", [])
             contact_email = mails[0] if mails else ""
         except Exception as e:
             logger.warning(f"Failed to load contact_email from config.yaml: {e}")

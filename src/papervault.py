@@ -32,7 +32,9 @@ def normalize_tokens(text):
 
 
 def normalize_title(title):
-    return "".join(normalize_tokens(title))
+    normalized = unicodedata.normalize("NFKC", str(title or "")).casefold().strip()
+    normalized = re.sub(r"\s+", " ", normalized)
+    return normalized.rstrip(".。").rstrip()
 
 
 def extract_doi(url):
@@ -277,6 +279,50 @@ def build_identity_index(papers):
     return identities
 
 
+def build_cached_paper_index(papers):
+    index = {}
+    for paper in papers:
+        title = normalize_title(paper.get("title"))
+        url = normalize_url(paper.get("ee") or paper.get("url"))
+        doi = clean_value(paper.get("doi")).casefold()
+        for key in (("title", title), ("url", url), ("doi", doi)):
+            if key[1]:
+                index.setdefault(key, []).append(paper)
+    return index
+
+
+def find_cached_papers(index, paper):
+    title = normalize_title(paper.get("title"))
+    url = normalize_url(paper.get("ee") or paper.get("url"))
+    doi = clean_value(paper.get("doi")).casefold()
+    matches = []
+    seen = set()
+    for key in (("title", title), ("url", url), ("doi", doi)):
+        if not key[1]:
+            continue
+        for cached in index.get(key, []):
+            if id(cached) not in seen:
+                matches.append(cached)
+                seen.add(id(cached))
+    return matches
+
+
+def needs_papervault_enrichment(paper):
+    return any(
+        not clean_value(paper.get(field))
+        for field in ("abstract", "related_code", "doi")
+    )
+
+
+def enrich_cached_paper(cached, source):
+    changed = []
+    for field in ("abstract", "related_code", "doi"):
+        if not clean_value(cached.get(field)) and clean_value(source.get(field)):
+            cached[field] = clean_value(source.get(field))
+            changed.append(field)
+    return changed
+
+
 def add_identities(identities, paper):
     title = normalize_title(paper.get("title"))
     url = normalize_url(paper.get("ee") or paper.get("url"))
@@ -301,7 +347,7 @@ def is_known_paper(identities, paper):
 
 
 def enrich_papers_from_papervault(papers, cache_path):
-    targets = [paper for paper in papers if not clean_value(paper.get("abstract"))]
+    targets = [paper for paper in papers if needs_papervault_enrichment(paper)]
     by_url = {}
     by_title = {}
     for paper in targets:
@@ -312,9 +358,9 @@ def enrich_papers_from_papervault(papers, cache_path):
         if title:
             by_title.setdefault(title, []).append(paper)
 
-    filled = 0
     if not targets:
-        return filled
+        return 0
+    enriched_ids = set()
     with gzip.open(cache_path, "rt", encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, 1):
             if not line.strip():
@@ -326,18 +372,12 @@ def enrich_papers_from_papervault(papers, cache_path):
             venue, year = parse_conf(record.get("conf"))
             source = convert_record(venue, year, record)
             matched = list(by_url.get(normalize_url(source["ee"]), []))
-            title_matches = by_title.get(normalize_title(source["title"]), [])
+            title_candidates = by_title.get(normalize_title(source["title"]), [])
             matched.extend(
-                paper for paper in title_matches
+                paper for paper in title_candidates
                 if paper not in matched and (not clean_value(paper.get("year")) or clean_value(paper.get("year")) == year)
             )
             for paper in matched:
-                if clean_value(paper.get("abstract")) or not source["abstract"]:
-                    continue
-                paper["abstract"] = source["abstract"]
-                if not clean_value(paper.get("related_code")) and source["related_code"]:
-                    paper["related_code"] = source["related_code"]
-                if not clean_value(paper.get("doi")) and source["doi"]:
-                    paper["doi"] = source["doi"]
-                filled += 1
-    return filled
+                if enrich_cached_paper(paper, source):
+                    enriched_ids.add(id(paper))
+    return len(enriched_ids)

@@ -8,8 +8,12 @@ import yaml
 
 from papervault import (
     add_identities,
+    build_cached_paper_index,
     build_identity_index,
+    clean_value,
     convert_record,
+    enrich_cached_paper,
+    find_cached_papers,
     KeywordMatcher,
     is_known_paper,
     iter_records,
@@ -70,6 +74,7 @@ class Scaffold:
             paper for papers in cache.values() if isinstance(papers, list) for paper in papers
         ]
         identities = build_identity_index(cached_papers)
+        cached_index = build_cached_paper_index(cached_papers)
 
         current_year = datetime.datetime.now().year
         min_year = None if all_years else current_year - 3
@@ -82,24 +87,42 @@ class Scaffold:
             "duplicates": 0,
         }
 
+        enriched_cached_ids = set()
         for venue, year, record in iter_records(source_path, venues, min_year, max_year):
             stats["candidates"] += 1
             title = str(record.get("paper_name") or "").strip()
             abstract = str(record.get("paper_abstract") or "").strip()
             matches = matcher.match(title, abstract)
-            if not matches:
+            paper = None
+            cached_matches = []
+            if matches:
+                fields = {field for field, _ in matches}
+                if "title" in fields:
+                    stats["title_hits"] += 1
+                if "abstract" in fields:
+                    stats["abstract_hits"] += 1
+                paper = convert_record(venue, year, record)
+                cached_matches = find_cached_papers(cached_index, paper)
+            else:
+                identity = {"title": title, "ee": record.get("paper_url"), "doi": ""}
+                cached_matches = find_cached_papers(cached_index, identity)
+                if cached_matches:
+                    paper = convert_record(venue, year, record)
+
+            if cached_matches:
+                stats["duplicates"] += 1
+                for cached in cached_matches:
+                    changed = enrich_cached_paper(cached, paper)
+                    if changed:
+                        enriched_cached_ids.add(id(cached))
+                        logger.debug(f"Enriched cached paper {cached.get('title', '')}: {', '.join(changed)}")
                 continue
-            fields = {field for field, _ in matches}
-            if "title" in fields:
-                stats["title_hits"] += 1
-            if "abstract" in fields:
-                stats["abstract_hits"] += 1
-            paper = convert_record(venue, year, record)
-            if not paper["title"]:
+            if not matches or not paper["title"]:
                 continue
             if is_known_paper(identities, paper):
                 stats["duplicates"] += 1
                 continue
+            fields = {field for field, _ in matches}
             paper["matched_fields"] = sorted(fields)
             paper["matched_keywords"] = [f"{field}:{group}" for field, group in matches]
             new_items_by_venue[venue].append(paper)
@@ -124,23 +147,51 @@ class Scaffold:
                     logger.debug(f"  {item['year']} {item['title']} [{', '.join(item['matched_keywords'])}]")
         logger.info(
             f"PaperVault scan done: candidates={stats['candidates']}, title_hits={stats['title_hits']}, "
-            f"abstract_hits={stats['abstract_hits']}, duplicates={stats['duplicates']}, new={len(new_items)}"
+            f"abstract_hits={stats['abstract_hits']}, duplicates={stats['duplicates']}, "
+            f"enriched_cached={len(enriched_cached_ids)}, new={len(new_items)}"
         )
 
-        if new_items and not all_years and not dry_run:
+        translation_targets = []
+        if not all_years:
+            translation_targets.extend(
+                paper for paper in new_items
+                if clean_value(paper.get("abstract")) and not clean_value(paper.get("abstract_cn"))
+            )
+            for paper in cached_papers:
+                try:
+                    year = int(paper.get("year", ""))
+                except (TypeError, ValueError):
+                    continue
+                if not (min_year <= year <= max_year):
+                    continue
+                if clean_value(paper.get("abstract")) and not clean_value(paper.get("abstract_cn")):
+                    translation_targets.append(paper)
+
+        translated_count = 0
+        logger.info(f"Translation queue: {len(translation_targets)} papers")
+        if translation_targets and not dry_run:
+            previous = {id(paper): clean_value(paper.get("abstract_cn")) for paper in translation_targets}
             translate_abstracts_for_papers(
-                new_items,
+                translation_targets,
                 api_key=os.getenv("DASHSCOPE_API_KEY", ""),
                 sleep_sec=0.5,
                 max_retries=3,
             )
+            translated_count = sum(
+                bool(clean_value(paper.get("abstract_cn")))
+                and clean_value(paper.get("abstract_cn")) != previous[id(paper)]
+                for paper in translation_targets
+            )
 
-        if new_items and not dry_run:
+        if (new_items or enriched_cached_ids or translated_count) and not dry_run:
             for venue, items in new_items_by_venue.items():
                 cache.setdefault(f"papervault:{venue}", []).extend(items)
             with open(cache_path, "w", encoding="utf-8") as handle:
                 yaml.safe_dump(cache, handle, sort_keys=False, indent=2, allow_unicode=True)
-            logger.info(f"Cache saved: {cache_path}")
+            logger.info(
+                f"Cache saved: {cache_path} "
+                f"(new={len(new_items)}, enriched={len(enriched_cached_ids)}, translated={translated_count})"
+            )
 
         msg = build_issue_message(topic_order, topic_new_items, topic_first_topic)
         logger.info(f"Issue message generated: {len(msg)} chars\n{msg}")

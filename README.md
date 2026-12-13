@@ -12,8 +12,8 @@ An automated paper tracking bot for **Federated Learning** research. It reads th
 - **Safe source migration**: Existing `cached/dblp.yaml` entries remain the reported-paper baseline. Normalized title, URL and DOI checks prevent old papers from being reported again.
 - **Year-Based Filtering**: Tracks the last 3 years and the next 1 year by default.
 - **Auto-Notification**: Creates per-venue GitHub Issue summaries with links to `FL-Papers.md`.
-- **Automatic Chinese Translation**: Translates PaperVault abstracts with Qwen-MT-plus into `abstract_cn`.
-- **Automatic Related Code Extraction**: Uses `paper_code` directly, with abstract GitHub-link extraction as a supplement.
+- **Automatic Chinese Translation**: Translates new and cached PaperVault abstracts with Qwen-MT-plus; missing translations are retried on later runs.
+- **Automatic Related Code Extraction**: Uses `paper_code` directly, supplements it from abstracts, and synchronizes empty cached fields when PaperVault adds metadata.
 - **Optional DOI Backfill**: A standalone script can fill missing DOIs for cached papers.
 
 ## Configuration
@@ -82,8 +82,8 @@ Watch [Awesome-FL](https://github.com/youngfish42/Awesome-FL) for project update
 - **平滑迁移**：旧 `cached/dblp.yaml` 继续作为已播报基线，通过规范化标题、URL 和 DOI 防止重复通知。
 - **年份过滤**：默认追踪近三年及未来一年。
 - **自动通知**：按刊物生成 GitHub Issue 计数摘要，并链接到 `FL-Papers.md`。
-- **自动中文翻译**：使用 Qwen-MT-plus 将 PaperVault 摘要翻译为 `abstract_cn`。
-- **自动代码链接**：优先读取 `paper_code`，并从摘要补充 GitHub 链接。
+- **自动中文翻译**：使用 Qwen-MT-plus 翻译新增及缓存论文的 PaperVault 摘要，后续运行会重试缺失翻译。
+- **自动代码链接**：优先读取 `paper_code`，从摘要补充 GitHub 链接，并在 PaperVault 后续补充元数据时同步空缓存字段。
 - **DOI 回填**：独立脚本可为缓存论文补充缺失 DOI。
 
 ## 配置与运行

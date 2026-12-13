@@ -95,13 +95,15 @@ Title and abstract matches are ORed. A paper is converted and cached once even w
 
 Before scanning, the runner indexes every cached paper by:
 
-- normalized title (Unicode, case, punctuation and trailing-period insensitive),
+- normalized title (Unicode/case/whitespace/trailing-period insensitive, while preserving semantic punctuation and word boundaries),
 - normalized publication URL,
 - lowercase DOI.
 
 The same identity sets are updated while scanning, providing global deduplication across venues and rules. New papers use the existing paper-dict fields plus `source`, `source_conf` and match metadata. Old entries do not need migration.
 
-The normal year window is `[current_year - 3, current_year + 1]`. New records with abstracts are translated individually by Qwen-MT-plus when `DASHSCOPE_API_KEY` is present; missing keys and individual translation failures do not stop paper collection.
+Cached records are also looked up independently of current keyword matches. Empty `abstract`, `related_code` and `doi` fields are filled from newer PaperVault records without overwriting existing values. Metadata-only updates save the cache but do not create an Issue.
+
+The normal year window is `[current_year - 3, current_year + 1]`. New and cached records with non-empty abstracts and missing `abstract_cn` enter the Qwen-MT-plus translation queue. Missing keys and individual failures leave entries queued for a later run instead of permanently marking them as complete.
 
 ## Output and Issues
 
@@ -140,7 +142,7 @@ python scripts/fetch_dois.py --year all
 python scripts/convert_cache_to_md.py
 ```
 
-Abstract backfill matches cached papers to PaperVault by normalized stable URL first and normalized title with a year guard second. It fills empty fields without overwriting existing abstracts.
+Abstract backfill matches cached papers to PaperVault by normalized stable URL first and normalized title with a year guard second. Abstract, code-link and DOI fields are filled independently without overwriting existing values. The source file is resolved only when at least one target needs metadata; translation-only runs do not download PaperVault. The cache is written only when enrichment or translation changes a field.
 
 ## Project Structure
 

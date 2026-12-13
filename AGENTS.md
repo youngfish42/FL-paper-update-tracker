@@ -11,8 +11,8 @@ FL-paper-update-tracker tracks Federated Learning papers from the Hugging Face d
 1. GitHub Actions runs daily, on pushes to `main`, and manually.
 2. `src/main.py` loads `config.yaml`, synchronizes `cache/cache.jsonl.gz` with `huggingface_hub`, and streams it once.
 3. Records are filtered by configured PaperVault venue, year, title rules and abstract rules.
-4. Normalized title, URL and DOI identities from `cached/dblp.yaml` prevent duplicate reports across sources, venues and rules.
-5. New papers already contain PaperVault abstracts and code links. The project fills `abstract_cn` through Qwen-MT-plus when `DASHSCOPE_API_KEY` is available.
+4. Normalized title, URL and DOI identities from `cached/dblp.yaml` prevent duplicate reports and locate cached records for field-level metadata updates.
+5. Empty cached `abstract`, `related_code` and `doi` fields are filled independently, even when the record no longer matches current keywords. New and cached papers with missing translations enter the Qwen-MT-plus queue; only new papers trigger Issues.
 6. `scripts/convert_cache_to_md.py` regenerates `FL-Papers.md`.
 7. The workflow commits cache/archive changes and creates a per-venue summary Issue when new papers exist.
 
@@ -26,12 +26,12 @@ FL-paper-update-tracker tracks Federated Learning papers from the Hugging Face d
 
 ## Structure
 
-- `src/papervault.py`: source resolution, streaming JSONL.gz parser, venue/year parsing, metadata conversion, compiled title/abstract matcher, identity deduplication and abstract backfill.
+- `src/papervault.py`: source resolution, streaming JSONL.gz parser, venue/year parsing, metadata conversion, compiled title/abstract matcher, identity deduplication and field-level metadata backfill.
 - `src/main.py`: one-pass orchestration, translation, cache writes and `GITHUB_ENV` output.
 - `src/utils.py`: Issue formatting, archive anchors, translation, GitHub-link extraction and optional DOI backfill helpers. Legacy network helpers used only by maintenance scripts may remain.
 - `cached/dblp.yaml`: persistent reported-paper cache. The filename is historical and intentionally retained for compatibility.
 - `cached/papervault/`: git-ignored Hugging Face download.
-- `scripts/fetch_abstracts.py`: fills empty cached abstracts/code links from PaperVault, then translates.
+- `scripts/fetch_abstracts.py`: fills empty cached abstracts/code links/DOIs from PaperVault, then translates; pure translation does not download the source.
 - `scripts/fetch_related_code.py`: extracts missing code links from cached abstracts.
 - `scripts/fetch_dois.py`: optional DOI maintenance using publication URLs and external metadata APIs.
 - `scripts/convert_cache_to_md.py`: categorized `FL-Papers.md` renderer.
@@ -110,11 +110,13 @@ papervault:NIPS
 
 Before scanning, index all cached papers by:
 
-- `normalize_title`: Unicode/case/punctuation/trailing-period insensitive;
+- `normalize_title`: Unicode/case/whitespace/trailing-period insensitive while preserving semantic punctuation and word boundaries;
 - `normalize_url`: stable URL normalization, DOI URLs canonicalized;
 - lowercase DOI.
 
-Update the same sets as new papers are accepted. This prevents duplicates across keyword groups, venues and DBLP/PaperVault source formats. Do not reduce this to exact title comparison: DBLP titles often have trailing periods and different URL forms.
+Update the same sets as new papers are accepted. This prevents duplicates across keyword groups, venues and DBLP/PaperVault source formats. Do not reduce this to exact title comparison: DBLP titles often have trailing periods and different URL forms. Preserve semantic punctuation and word boundaries: values such as `C++` / `C#` and `A B` / `AB` must not collapse to the same identity.
+
+A separate cached-paper lookup retains record references. Cached records are enriched independently of current keyword matches; empty `abstract`, `related_code` and `doi` fields are updated without overwriting non-empty values. Metadata-only changes save the cache without creating an Issue.
 
 Paper dicts retain existing fields (`author`, `title`, `venue`, `year`, `type`, `access`, `key`, `doi`, `ee`, `url`, `abstract`, `abstract_cn`, `related_code`) and add `source`, `source_conf`, `matched_fields`, `matched_keywords`. Missing new fields on old records are valid.
 
@@ -123,10 +125,10 @@ Paper dicts retain existing fields (`author`, `title`, `venue`, `year`, `type`, 
 ## Translation and Related Code
 
 - Main paper collection does not call OpenReview, Crossref, Semantic Scholar, arXiv or OpenAlex for abstracts.
-- `translate_abstracts_for_papers()` fills missing `abstract_cn` from non-empty English abstracts using Qwen-MT-plus.
-- Missing `DASHSCOPE_API_KEY` skips translation without blocking collection.
-- `related_code` comes from `paper_code` first and abstract GitHub extraction second.
-- Standalone abstract backfill matches stable URL first, then normalized title guarded by year. It fills empty fields and does not overwrite existing abstracts.
+- `translate_abstracts_for_papers()` fills missing `abstract_cn` from non-empty English abstracts using Qwen-MT-plus. New and cached papers inside the year window are queued, so later runs retry missing or failed translations.
+- Missing `DASHSCOPE_API_KEY` skips translation without blocking collection and leaves entries eligible for the next run.
+- `related_code` comes from `paper_code` first and abstract GitHub extraction second. Empty code and DOI fields can be enriched even when the source abstract is empty.
+- Standalone backfill matches stable URL first, then normalized title guarded by year. Abstract, code-link and DOI fields are filled independently without overwriting existing values. It resolves PaperVault only for metadata targets and writes only when fields change.
 
 ## Issues and Archive
 

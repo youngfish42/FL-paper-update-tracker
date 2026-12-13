@@ -110,7 +110,7 @@ papervault:NIPS
 
 Before scanning, index all cached papers by:
 
-- `normalize_title`: Unicode/case/whitespace/trailing-period insensitive with controlled LaTeX superscript/subscript expansion, while preserving semantic punctuation and word boundaries;
+- `normalize_title`: Unicode/case/hyphen/whitespace/trailing-period insensitive with controlled LaTeX superscript/subscript expansion, while preserving semantic punctuation and word boundaries;
 - `normalize_url`: stable URL normalization with DOI canonicalization, OpenReview forum/pdf ID unification and HTTP/HTTPS equivalence;
 - lowercase DOI.
 

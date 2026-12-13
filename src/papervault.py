@@ -33,6 +33,7 @@ def normalize_tokens(text):
 
 def normalize_title(title):
     normalized = unicodedata.normalize("NFKC", str(title or "")).casefold().strip()
+    normalized = re.sub(r"[-\u2010-\u2015]+", " ", normalized)
     normalized = normalized.replace("$", "")
     normalized = re.sub(r"[\^_]\{([A-Za-z0-9]+)\}", r"\1", normalized)
     normalized = re.sub(r"\^([A-Za-z0-9]+)", r"\1", normalized)

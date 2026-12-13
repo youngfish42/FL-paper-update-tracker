@@ -95,7 +95,7 @@ Title and abstract matches are ORed. A paper is converted and cached once even w
 
 Before scanning, the runner indexes every cached paper by:
 
-- normalized title (Unicode/case/whitespace/trailing-period insensitive, controlled LaTeX superscript/subscript expansion, and preserved semantic punctuation/word boundaries),
+- normalized title (Unicode/case/hyphen/whitespace/trailing-period insensitive, controlled LaTeX superscript/subscript expansion, and preserved semantic punctuation/word boundaries),
 - normalized publication URL (DOI canonicalization, OpenReview forum/pdf ID unification and HTTP/HTTPS equivalence),
 - lowercase DOI.
 

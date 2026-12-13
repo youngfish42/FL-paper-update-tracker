@@ -1,4 +1,4 @@
-name: Run DBLP Watch
+name: Run PaperVault Watch
 
 on:
   workflow_dispatch:
@@ -44,19 +44,9 @@ jobs:
       # ============================================
       # TODO [√] 测试 Scaffold 脚手架指令
       # ============================================
-      - name: Run dblp watcher
+      - name: Run PaperVault watcher
         run: |
-          cd src && python main.py run --env=${{ env.RUN_ENV }} ${{ github.event_name != 'workflow_dispatch' && '--primary_only' || '' }}
-
-      - name: Extract related code links
-        run: |
-          python scripts/fetch_related_code.py
-        continue-on-error: true
-
-      - name: Fetch missing abstracts
-        run: |
-          python scripts/fetch_abstracts.py
-        continue-on-error: true
+          cd src && python main.py run --env=${{ env.RUN_ENV }}
 
       - name: Update FL-Papers.md
         run: |

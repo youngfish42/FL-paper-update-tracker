@@ -1,43 +1,48 @@
 # FL-paper-update-tracker
 
-This project is a part of [Awesome-FL](https://github.com/youngfish42/Awesome-FL).  ![Stars](https://img.shields.io/github/stars/youngfish42/Awesome-FL.svg?color=orange)
+This project is a part of [Awesome-FL](https://github.com/youngfish42/Awesome-FL).
 
-An automated paper tracking bot for **Federated Learning** research. It periodically queries the [DBLP API](https://dblp.org/faq/How+to+use+the+dblp+search+API.html) for new publications across 40+ top-tier conferences and journals, deduplicates entries by their electronic edition (`ee`) field **and by title**, and automatically opens GitHub Issues to notify subscribers.
+An automated paper tracking bot for **Federated Learning** research. It reads the [PaperVault dataset](https://huggingface.co/datasets/youngfish42/PaperVault), filters papers by venue, year, title and abstract, and opens GitHub Issues for newly discovered papers.
 
 ## Features
 
-- **Broad Coverage**: Monitors 40+ leading venues in AI, ML, CV, NLP, Systems, Security, and more.
-- **Smart Deduplication**: Uses the `ee` (electronic edition) field and the `title` field to eliminate duplicate records caused by minor author-name variations or multiple URLs for the same paper in DBLP.
-- **Year-Based Filtering**: Only tracks papers published within the last 3 years and the next 1 year (e.g., 2023–2027 when running in 2026).
-- **Auto-Notification**: Creates nicely formatted GitHub Issues daily via GitHub Actions.
-- **Automatic Abstract Fetching**: Newly discovered papers automatically retrieve abstracts from Crossref, Semantic Scholar, arXiv, and OpenAlex (in that order) to enrich the cache.
-- **Automatic Chinese Translation**: Successfully retrieved abstracts are automatically translated into Chinese via Qwen-MT-plus and stored as `abstract_cn`.
-- **Automatic Related Code Extraction**: Scans fetched abstracts for GitHub repository links and stores the first match as `related_code`.
-- **Automatic DOI Backfill**: A standalone script is provided to backfill missing DOIs via DBLP, Crossref, and Semantic Scholar.
+- **PaperVault metadata**: Uses one continuously updated JSONL.gz dataset for titles, authors, publication links, abstracts and code repositories.
+- **Title + abstract search**: Title rules support DBLP-like word-prefix combinations. Abstract rules use stricter contiguous phrases to reduce irrelevant matches.
+- **Broad Coverage**: Monitors 40+ leading venues in AI, ML, CV, NLP, systems, security and more.
+- **Safe source migration**: Existing `cached/dblp.yaml` entries remain the reported-paper baseline. Normalized title, URL and DOI checks prevent old papers from being reported again.
+- **Year-Based Filtering**: Tracks the last 3 years and the next 1 year by default.
+- **Auto-Notification**: Creates per-venue GitHub Issue summaries with links to `FL-Papers.md`.
+- **Automatic Chinese Translation**: Translates PaperVault abstracts with Qwen-MT-plus into `abstract_cn`.
+- **Automatic Related Code Extraction**: Uses `paper_code` directly, with abstract GitHub-link extraction as a supplement.
+- **Optional DOI Backfill**: A standalone script can fill missing DOIs for cached papers.
 
-## Extending to Other Research Domains
-
-This tracker is not limited to Federated Learning. The domain keywords are controlled by the `keywords` list in `config.yaml`:
+## Configuration
 
 ```yaml
-dblp:
-  keywords:
-    - federate                # primary keyword
-    - grad inversion               # secondary keyword (optional)
-  queries:
-    - "venue:IJCAI:"
-    - "venue:ICML:"
-    # ... adjust venue list as needed
+papervault:
+  dataset: youngfish42/PaperVault
+  filename: cache/cache.jsonl.gz
+  venues: [IJCAI, ICML, NIPS]
+  title_keywords:
+    - federate
+    - grad inversion
+  abstract_keywords:
+    - federated learning
+    - gradient inversion
 ```
 
-To switch to a new domain (e.g., *diffusion models*, *LLM*, *reinforcement learning*):
+Within a title keyword group, `|` means OR and spaces mean AND; tokens may appear anywhere in the title and use word-prefix matching. Abstract groups require the words to occur as a contiguous phrase with word boundaries. Title and abstract results are combined with OR and deduplicated globally.
 
-1. **Change the keywords** — edit `config.yaml` → `dblp.keywords`. The first keyword is the **primary** keyword; during automatic runs, secondary keywords are only scanned on venues where the primary keyword discovered new papers, reducing API load.
-2. **Adjust the venue list** — keep, add, or remove entries under `dblp.queries`.
-3. **Update category mappings** — edit `scripts/convert_cache_to_md.py` so that venue names and categories match your new domain.
-4. **Reset the cache** — delete or rename `cached/dblp.yaml` so the next run treats every paper as new.
+Set `PAPERVAULT_CACHE_PATH` to use an existing local `cache.jsonl.gz`, or `PAPERVAULT_OFFLINE=1` to reuse the tracker download without refreshing it. `HF_TOKEN` is optional for this public dataset.
 
-No other code changes are required.
+## Local Run
+
+```bash
+pip install -r requirements.txt
+cd src
+python main.py run --env=dev --dry_run  # real scan; no cache, translation or GITHUB_ENV writes
+python main.py run --env=dev            # update the cache
+```
 
 ## Supported Conferences & Journals
 
@@ -47,7 +52,7 @@ No other code changes are required.
 
 **Computer Vision & Multimedia** — CVPR, ICCV, ECCV, ACM MM, IJCV
 
-**Natural Language Processing** — ACL, NAACL-HLT, EMNLP, COLING
+**Natural Language Processing** — ACL, NAACL, EMNLP, COLING
 
 **Security & Privacy** — IEEE S&P, CCS, USENIX Security, NDSS
 
@@ -57,103 +62,41 @@ No other code changes are required.
 
 **Other Related Venues** — DAC, IEEE TPDS, IEEE TCAD, IEEE TC, ICSE, FOCS, STOC
 
-> The venue list can be customized. For details, see [TECHNICAL.md](TECHNICAL.md).
+Coverage is determined by the configured PaperVault series and their available editions.
 
-## How to Get Notifications
+## Notifications and Technical Details
 
-### Watch the Main Repository 🚀
-Click **Watch** on [Awesome-FL](https://github.com/youngfish42/Awesome-FL) to receive updates on new papers and major changes.
-
-### Track Individual Issues (Optional)
-Watch this repository if you want real-time alerts on paper submissions.
-
-Note: Issues will be closed once merged into the main repo.
-
-## Technical Details
-
-For installation, configuration, workflow mechanics, and local development, please refer to [TECHNICAL.md](TECHNICAL.md).
-
-## Thanks
-
-This repository is based on [dblp-watcher](https://github.com/beiyuouo/dblp-watcher/). We use [DBLP API](https://dblp.org/faq/How+to+use+the+dblp+search+API.html) to search papers and construct a paper update tracker for federated learning.
+Watch [Awesome-FL](https://github.com/youngfish42/Awesome-FL) for project updates, or watch this repository's automatically created Issues for paper updates. See [TECHNICAL.md](TECHNICAL.md) for deployment, cache, backfill and workflow details.
 
 ---
 
 # FL-paper-update-tracker（中文版）
 
-本项目是 [Awesome-FL](https://github.com/youngfish42/Awesome-FL) 的配套子项目。
-
-一个面向 **联邦学习** 研究的自动化论文追踪机器人。它定期通过 [DBLP API](https://dblp.org/faq/How+to+use+the+dblp+search+API.html) 查询 40 余个顶级会议与期刊的新发表论文，通过 `ee`（电子版链接）和 `title`（标题）字段智能去重，并自动创建 GitHub Issue 通知订阅者。
+本项目是 [Awesome-FL](https://github.com/youngfish42/Awesome-FL) 的配套子项目，面向**联邦学习**研究自动追踪论文。程序读取 [PaperVault 数据集](https://huggingface.co/datasets/youngfish42/PaperVault)，按刊物、年份、标题和摘要筛选论文，并通过 GitHub Issue 通知新增结果。
 
 ## 功能特性
 
-- **覆盖广泛**：持续监控人工智能、机器学习、计算机视觉、自然语言处理、系统、安全等领域的 40+ 顶级学术会议与期刊。
-- **智能去重**：利用 `ee`（电子版链接）和 `title`（标题）字段消除 DBLP 中因作者名称微差异或同一论文多版本链接导致的重复记录。
-- **年份过滤**：仅追踪近三年及未来一年内发表的论文（例如 2026 年运行时，保留 2023–2027 年的论文）。
-- **自动通知**：通过 GitHub Actions 每日自动生成格式化的 GitHub Issue。
-- **自动获取摘要**：新发现的论文会自动从 Crossref、Semantic Scholar、arXiv 和 OpenAlex 依次查询并补充摘要，以丰富缓存数据。
-- **自动中文翻译**：成功获取的英文摘要会自动通过 Qwen-MT-plus 翻译为中文，存储为 `abstract_cn` 字段。
-- **自动提取代码链接**：从获取的摘要中扫描 GitHub 仓库链接，并将首个匹配结果存储为 `related_code`。
-- **自动 DOI 回填**：提供独立脚本，通过 DBLP、Crossref 和 Semantic Scholar 回填缺失的 DOI。
+- **统一元数据**：从一个持续更新的 JSONL.gz 文件获取标题、作者、论文链接、英文摘要和代码仓库。
+- **标题与摘要双通道检索**：标题支持类似 DBLP 的词根组合查询；摘要采用更严格的连续短语查询以降低噪声。
+- **覆盖广泛**：监控人工智能、机器学习、计算机视觉、自然语言处理、系统、安全等领域的 40 余个刊物系列。
+- **平滑迁移**：旧 `cached/dblp.yaml` 继续作为已播报基线，通过规范化标题、URL 和 DOI 防止重复通知。
+- **年份过滤**：默认追踪近三年及未来一年。
+- **自动通知**：按刊物生成 GitHub Issue 计数摘要，并链接到 `FL-Papers.md`。
+- **自动中文翻译**：使用 Qwen-MT-plus 将 PaperVault 摘要翻译为 `abstract_cn`。
+- **自动代码链接**：优先读取 `paper_code`，并从摘要补充 GitHub 链接。
+- **DOI 回填**：独立脚本可为缓存论文补充缺失 DOI。
 
-## 扩展到其他研究领域
+## 配置与运行
 
-本追踪器不限于联邦学习。领域关键词由 `config.yaml` 中的列表控制：
+`papervault.title_keywords` 中，`|` 表示 OR，空格表示 AND；词项不要求相邻，并按标题单词前缀匹配。`papervault.abstract_keywords` 要求词项按顺序连续出现并遵循词边界。两个通道的结果取并集并全局去重。
 
-```yaml
-dblp:
-  keywords:
-    - federate                # 主关键词
-    - grad inversion              # 次关键词（可选）
-  queries:
-    - "venue:IJCAI:"
-    - "venue:ICML:"
-    # ... 按需增删会议/期刊
+```bash
+pip install -r requirements.txt
+cd src
+python main.py run --env=dev --dry_run  # 真实扫描，不写缓存、不翻译、不写 GITHUB_ENV
+python main.py run --env=dev            # 更新缓存
 ```
 
-切换到新领域（例如 *扩散模型*、*大语言模型*、*强化学习*）的步骤：
+可通过 `PAPERVAULT_CACHE_PATH` 指定本地 `cache.jsonl.gz`，通过 `PAPERVAULT_OFFLINE=1` 禁止刷新并使用已下载文件。公开数据集无需 `HF_TOKEN`。
 
-1. **修改关键词** — 编辑 `config.yaml` → `dblp.keywords`。第一个关键词为**主关键词**；在自动运行时，次关键词仅会在主关键词发现新论文的会议/期刊上进行扫描，以减少 API 调用。
-2. **调整会议/期刊列表** — 在 `dblp.queries` 中保留、添加或删除条目。
-3. **更新类别映射** — 编辑 `scripts/convert_cache_to_md.py`，使其 venue 名称与类别匹配新领域。
-4. **重置缓存** — 删除或重命名 `cached/dblp.yaml`，下次运行将重新抓取全部论文。
-
-无需修改其他代码。
-
-## 支持的会议与期刊
-
-**人工智能与机器学习** — IJCAI、AAAI、AISTATS、ALT、AI、NeurIPS、ICML、ICLR、COLT、UAI、Machine Learning、JMLR、IEEE TPAMI
-
-**数据挖掘、信息检索与网络** — KDD、WSDM、SIGIR、WWW
-
-**计算机视觉与多媒体** — CVPR、ICCV、ECCV、ACM MM、IJCV
-
-**自然语言处理** — ACL、NAACL-HLT、EMNLP、COLING
-
-**安全与隐私** — IEEE S&P、CCS、USENIX Security、NDSS
-
-**系统、体系结构与数据库** — OSDI、SOSP、ISCA、MLSys、EuroSys、SIGMOD、ICDE、VLDB、ACM TOCS、ACM TOS
-
-**计算机网络** — SIGCOMM、INFOCOM、MobiCom、NSDI
-
-**其他相关领域** — DAC、IEEE TPDS、IEEE TCAD、IEEE TC、ICSE、FOCS、STOC
-
-> 追踪列表支持自定义，详情请见 [TECHNICAL.md](TECHNICAL.md)。
-
-## 如何获取通知
-
-### 关注主仓库 🚀
-点击 [Awesome-FL](https://github.com/youngfish42/Awesome-FL) 的 **Watch** 按钮，以接收新论文和重要更新的通知。
-
-### 关注本仓库的 Issue（可选）
-如果你希望获得论文提交的实时提醒，可以 Watch 本仓库。
-
-注意：Issue 会在论文合并到主仓库后关闭。
-
-## 技术细节
-
-有关安装部署、配置文件、工作流程机制及本地开发说明，请参阅 [TECHNICAL.md](TECHNICAL.md)。
-
-## 致谢
-
-本仓库基于 [dblp-watcher](https://github.com/beiyuouo/dblp-watcher/) 构建。我们使用 [DBLP API](https://dblp.org/faq/How+to+use+the+dblp+search+API.html) 检索论文，并构建了面向联邦学习的论文更新追踪器。
+收录范围由 `config.yaml` 中的 PaperVault 刊物系列及数据集实际包含的届次决定。部署、缓存、回填与工作流说明见 [TECHNICAL.md](TECHNICAL.md)。

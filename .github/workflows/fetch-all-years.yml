@@ -24,6 +24,7 @@ jobs:
     env:
       TZ: "Asia/Shanghai"
       RUN_ENV: "prod"
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -9,7 +9,13 @@ on:
         default: false
         type: boolean
 
-permissions: write-all
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: ${{ github.repository }}-paper-data-write
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -20,7 +26,7 @@ jobs:
       RUN_ENV: "prod"
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
@@ -40,19 +46,8 @@ jobs:
         run: |
           python scripts/convert_cache_to_md.py
 
-      - name: Setup GIT user
-        run: |
-          git config --global user.name "youngfish42"
-          git config --global user.email "youngfish42@users.noreply.github.com"
-
-      - name: Push done work
-        run: |
-          git diff --exit-code || git commit -am "Fetch all-years papers @ $(date '+%Y-%m-%d %H:%M')"
-          git push --force origin main
-
-      - name: Create an issue for new papers
+      - name: Create or update an issue for new papers
         if: ${{ inputs.create_issue && env.MSG != '' }}
-        continue-on-error: true
         uses: JasonEtco/create-an-issue@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,3 +55,16 @@ jobs:
           ISSUE_TITLE_TOPICS: ${{ env.ISSUE_TITLE_TOPICS }}
         with:
           filename: .github/issue-template.md
+          update_existing: true
+          search_existing: open
+
+      - name: Setup GIT user
+        run: |
+          git config --local user.name "youngfish42"
+          git config --local user.email "youngfish42@users.noreply.github.com"
+
+      - name: Commit and push data updates
+        run: |
+          git diff --quiet || git commit -am "Fetch all-years papers @ $(date '+%Y-%m-%d %H:%M')"
+          git pull --rebase origin main
+          git push origin main

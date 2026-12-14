@@ -140,10 +140,16 @@ Automatic FL Issues contain only venue archive links and `[+N]` counts, not indi
 
 ## Workflows
 
-- `watch.yml`: PaperVault collection, archive generation, commit and Issue. No separate external abstract-fetch step.
-- `fetch-all-years.yml`: manual all-years run with optional Issue.
-- `backfill-abstracts.yml`: manual PaperVault backfill and Chinese translation.
-- `backfill-dois.yml`: optional DOI maintenance.
+`watch.yml` is one workflow whose identity is its file path; the top-level `name` is only a display label. The DBLP-to-PaperVault migration replaced that file in place, preserving its run history and triggers. Do not add a second scheduled PaperVault watcher: parallel files would duplicate scans, cache writes and Issues.
+
+All workflows that mutate paper data share `${{ github.repository }}-paper-data-write` with `cancel-in-progress: false`, so scheduled, push, all-years, abstract and DOI jobs serialize instead of racing the cache. They use repository-local Git configuration and `git pull --rebase` plus a normal push; force pushes are not allowed.
+
+- `watch.yml`: Scheduled/push/manual PaperVault collection, archive generation, commit and Issue. Requires `contents: write` and `issues: write`. A missing `DASHSCOPE_API_KEY` produces an explicit warning and only skips translation.
+- `fetch-all-years.yml`: Manual all-years collection with optional Issue creation, using the same write permissions.
+- `backfill-abstracts.yml`: Manual PaperVault backfill and Chinese translation with `contents: write`.
+- `backfill-dois.yml`: Optional DOI maintenance with `contents: write`.
+
+Watch and all-years jobs create or update the Issue before pushing data, using `update_existing: true` and `search_existing: open`. Issue failure stops the push so the next run retries notification. Push failure can be rerun without creating a duplicate open Issue. Archive links point to the new content after the subsequent push completes.
 
 If environment variables or Issue formatting change, update the workflow and template together.
 

@@ -41,7 +41,7 @@ Source controls:
 
 - `PAPERVAULT_CACHE_PATH=/path/to/cache.jsonl.gz`: Read a specific local file without downloading.
 - `PAPERVAULT_OFFLINE=1`: Reuse `cached/papervault/cache/cache.jsonl.gz` without refreshing. A local path can also be configured explicitly.
-- `HF_TOKEN`: Optional Hugging Face credential.
+- `HF_TOKEN`: Optional Hugging Face credential passed directly to `hf_hub_download`. Public reads work without it; authenticated reads can use higher Hub limits when available. `watch.yml`, `fetch-all-years.yml` and `backfill-abstracts.yml` inject `secrets.HF_TOKEN`.
 - `papervault.local_path`: Repository configuration equivalent of `PAPERVAULT_CACHE_PATH`; the environment variable takes precedence.
 - `papervault.offline`: Repository configuration equivalent of `PAPERVAULT_OFFLINE`.
 

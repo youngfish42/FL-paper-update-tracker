@@ -7,11 +7,13 @@ on:
   push:
     branches: [main]
 
-permissions: write-all
+permissions:
+  contents: write
+  issues: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.repository }}-paper-data-write
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -19,31 +21,26 @@ jobs:
     timeout-minutes: 300
     env:
       TZ: "Asia/Shanghai"
-      RUN_ENV: "prod" # within ['prod', 'dev']
+      RUN_ENV: "prod"
       DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
     steps:
-      # ============================================
-      # TODO [√] 检查工作分支及 Workflows 运行环境
-      # ============================================
       - name: Checkout
         uses: actions/checkout@v4
-      # ============================================
-      # TODO [√] 创建 Python3.10+ 编译环境
-      # ============================================
+
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      # ============================================
-      # TODO [√] 安装 Project 第三方依赖
-      # ============================================
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-      # ============================================
-      # TODO [√] 测试 Scaffold 脚手架指令
-      # ============================================
+
+      - name: Check translation configuration
+        if: ${{ env.DASHSCOPE_API_KEY == '' }}
+        run: echo "::warning::DASHSCOPE_API_KEY is not set; Chinese translation will be skipped."
+
       - name: Run PaperVault watcher
         run: |
           cd src && python main.py run --env=${{ env.RUN_ENV }}
@@ -52,20 +49,7 @@ jobs:
         run: |
           python scripts/convert_cache_to_md.py
 
-      # ============================================
-      # TODO [√] 更新仓库数据
-      # ============================================
-      - name: Setup GIT user
-        run: |
-          git config --global user.name "youngfish42"
-          git config --global user.email "youngfish42@users.noreply.github.com"
-
-      - name: Push done work
-        run: |
-          git diff --exit-code || git commit -am "Fetch new papers @ $(date '+%Y-%m-%d %H:%M')"
-          git push --force origin main
-
-      - name: Create an issue for new papers
+      - name: Create or update an issue for new papers
         if: ${{ env.MSG != '' }}
         uses: JasonEtco/create-an-issue@v2
         env:
@@ -74,3 +58,16 @@ jobs:
           ISSUE_TITLE_TOPICS: ${{ env.ISSUE_TITLE_TOPICS }}
         with:
           filename: .github/issue-template.md
+          update_existing: true
+          search_existing: open
+
+      - name: Setup GIT user
+        run: |
+          git config --local user.name "youngfish42"
+          git config --local user.email "youngfish42@users.noreply.github.com"
+
+      - name: Commit and push data updates
+        run: |
+          git diff --quiet || git commit -am "Fetch new papers @ $(date '+%Y-%m-%d %H:%M')"
+          git pull --rebase origin main
+          git push origin main

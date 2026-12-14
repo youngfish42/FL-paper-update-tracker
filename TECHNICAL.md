@@ -113,10 +113,16 @@ Automatic Issues contain one archive-linked heading and new-paper count per venu
 
 ## Workflows
 
-- `.github/workflows/watch.yml`: Scheduled/push/manual PaperVault run, Markdown regeneration, cache commit and optional Issue creation.
-- `.github/workflows/fetch-all-years.yml`: Manual all-years collection with optional Issue creation.
-- `.github/workflows/backfill-abstracts.yml`: Manual PaperVault abstract/code backfill and Chinese translation.
-- `.github/workflows/backfill-dois.yml`: Optional DOI maintenance for cached records.
+`watch.yml` is one workflow whose identity is its file path; its top-level `name` is only a display label. Replacing that file preserved the existing run history and triggers. A second scheduled PaperVault file is intentionally not used because parallel watchers would duplicate scans, cache writes and Issues.
+
+All paper-data workflows share `${{ github.repository }}-paper-data-write` with `cancel-in-progress: false`, so watch, all-years, abstract and DOI jobs serialize cache mutations. They use repository-local Git configuration and `git pull --rebase` followed by a normal push, never a force push.
+
+- `.github/workflows/watch.yml`: Scheduled/push/manual PaperVault run, Markdown regeneration, cache commit and Issue creation. Permissions are `contents: write` and `issues: write`. Missing translation credentials emit a warning and only skip Chinese translation.
+- `.github/workflows/fetch-all-years.yml`: Manual all-years collection with optional Issue creation and the same permissions.
+- `.github/workflows/backfill-abstracts.yml`: Manual PaperVault abstract/code backfill and Chinese translation with `contents: write`.
+- `.github/workflows/backfill-dois.yml`: Optional DOI maintenance with `contents: write`.
+
+Watch and all-years jobs create or update the Issue before committing and pushing data. `update_existing: true` and `search_existing: open` make retries idempotent. Issue failure prevents the cache push so the next run retries notification; push failure can be rerun without creating a duplicate open Issue. The archive link resolves to the updated content after the push completes.
 
 The daily workflow does not call external abstract APIs. `DASHSCOPE_API_KEY` is only needed for Chinese translation.
 

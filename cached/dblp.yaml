@@ -66816,7 +66816,7 @@ federate%20venue%3AINFOCOM%3A:
     IoT devices. Empirical results on the NSL-KDD dataset demonstrate that our method
     outperforms baseline approaches.
   abstract_cn: 在物联网（IoT）时代，由于大多数物联网设备固有的安全漏洞，全网异常检测已成为监控物联网网络的关键环节。主成分分析（PCA）已被提出用于将网络流量划分为与正常行为和恶意行为相对应的两个不相交子空间，从而实现异常检测。然而，隐私顾虑以及设备计算资源的限制，均使其实际应用效果大打折扣。为此，我们提出了一种基于格拉斯曼流形优化的联邦PCA学习方法，该方法通过协调各物联网设备，聚合出反映正常网络行为的联合特征模型，进而实现异常检测。首先，我们设计了一个保护隐私的联邦PCA框架，以同步捕获各类物联网设备流量的特征；其次，我们研究了基于梯度的乘子交替方向法在格拉斯曼流形上的学习机制，从而在计算资源有限的情况下，确保快速训练与低检测延迟；最后，我们证明了基于格拉斯曼流形的算法具有适合硬件资源受限的物联网设备的计算复杂度。在NSL-KDD数据集上的实验结果表明，我们的方法优于基准方法。
-  related_code: ''
+  related_code: https://github.com/dual-grp/fedpca_anomalydetection
 - author: Angelo Rodio, Francescomaria Faticanti, Othmane Marfoq, Giovanni Neglia,
     Emilio Leonardi
   title: Federated Learning under Heterogeneous and Correlated Client Availability.

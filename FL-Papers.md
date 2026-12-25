@@ -4889,7 +4889,7 @@
 - Enabling Communication-Efficient Federated Learning via Distributed Compressed Sensing. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10229032)]
 - Federated Learning under Heterogeneous and Correlated Client Availability. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10228876)] [[CODE](https://github.com/arodio/ca-fed)]
 - Federated Learning with Flexible Control. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10229070)]
-- Federated PCA on Grassmann Manifold for Anomaly Detection in IoT Networks. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10229026)]
+- Federated PCA on Grassmann Manifold for Anomaly Detection in IoT Networks. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10229026)] [[CODE](https://github.com/dual-grp/fedpca_anomalydetection)]
 - FedMoS: Taming Client Drift in Federated Learning with Double Momentum and Adaptive Selection. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10228957)]
 - FedSDG-FS: Efficient and Secure Feature Selection for Vertical Federated Learning. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10228895)]
 - Heterogeneity-Aware Federated Learning with Adaptive Client Selection and Gradient Compression. [[PUB](https://doi.org/10.1109/INFOCOM53939.2023.10229029)]
